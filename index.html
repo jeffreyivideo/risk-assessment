@@ -62,17 +62,24 @@
     .empty-cell { color: #999; font-style: italic; }
     .loading { text-align: center; color: #666; padding: 40px; font-size: 16px; letter-spacing: 1px; }
 
-    /* 目錄 Modal 彈窗樣式 */
+    /* 目錄與更新紀錄 Modal 彈窗樣式 */
     .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
-    .modal-content { background: white; width: 90%; max-width: 650px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-content { background: white; width: 92%; max-width: 820px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
     .modal-header { padding: 15px 20px; background: var(--primary-blue); color: white; display: flex; justify-content: space-between; align-items: center; }
     .modal-header h3 { margin: 0; font-size: 18px; font-weight: 500; }
     .modal-close { background: none; border: none; color: white; font-size: 24px; cursor: pointer; transition: transform 0.2s; }
-    .modal-body { padding: 0; overflow-y: auto; }
+    .modal-body { padding: 0; overflow-y: auto; overflow-x: auto; }
     .summary-table { width: 100%; min-width: 100%; border-collapse: collapse; }
-    .summary-table th, .summary-table td { padding: 12px 15px; border-bottom: 1px solid #eee; text-align: left; border-right: none; }
+    .summary-table th, .summary-table td { padding: 12px 14px; border-bottom: 1px solid #eee; text-align: left; border-right: none; }
     .summary-table th { background: #f8fafc; position: sticky; top: 0; color: #555; font-weight: bold; border-bottom: 2px solid #ddd; z-index: 1; }
     .badge-count { background: #e0f2fe; color: #0284c7; padding: 4px 10px; border-radius: 12px; font-weight: bold; font-size: 14px; }
+
+    .modal-tabs { display: flex; background: #f1f5f9; border-bottom: 1px solid #ddd; }
+    .modal-tab { flex: 1; padding: 12px; border: none; background: transparent; font-size: 15px; font-weight: 600; color: #555; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s; }
+    .modal-tab.active { color: var(--primary-blue); background: white; border-bottom-color: var(--primary-blue); }
+    .tag-add { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+    .tag-edit { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+    .tag-del { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; white-space: nowrap; }
 
     /* =========================================
        手機版專屬優化 (響應式設計 Media Queries)
@@ -82,40 +89,36 @@
       .header h2 { font-size: 18px; }
       .header > div { width: 40px !important; height: 40px !important; margin-right: 10px !important; }
       
-      /* 讓容器撐滿螢幕，減少左右留白 */
       .container { max-width: 100%; margin: 0; border-radius: 0; padding: 12px; box-shadow: none; }
       
-      /* 搜尋區塊垂直排列 */
       .search-box { flex-direction: column; gap: 10px; padding: 12px; margin-bottom: 15px; }
       .search-box select, .search-box input { width: 100%; min-width: 100%; }
       .btn-group { width: 100%; display: flex; gap: 10px; }
       .btn-group button { padding: 10px; font-size: 14px; }
       
-      /* 凍結表格第一欄 (作業項目)，往右滑才不會迷失 */
       th, td { padding: 8px 6px; font-size: 13.5px; }
       
-      /* 第一欄 <th> */
-      thead th:first-child { 
+      #resultTable thead th:first-child { 
         position: sticky; 
         left: 0; 
         z-index: 10; 
         box-shadow: 2px 0 5px rgba(0,0,0,0.1); 
       }
-      /* 第一欄 <td> */
-      tbody td:first-child { 
+      #resultTable tbody td:first-child { 
         position: sticky; 
         left: 0; 
         background-color: white; 
         z-index: 4; 
         box-shadow: 2px 0 5px rgba(0,0,0,0.1); 
         font-weight: 500;
-        max-width: 160px; /* 限制寬度，避免文字太長佔用整個螢幕 */
+        max-width: 160px;
         white-space: normal;
         word-break: break-all;
       }
-      /* 確保奇偶數列凍結欄的底色正常 */
-      tr:nth-child(even) td:first-child { background-color: #fafbfc; }
-      tr:hover td:first-child { background-color: #f1f5f9; }
+      #resultTable tr:nth-child(even) td:first-child { background-color: #fafbfc; }
+      #resultTable tr:hover td:first-child { background-color: #f1f5f9; }
+
+      .changelog-table { min-width: 600px; }
     }
   </style>
 </head>
@@ -168,7 +171,6 @@
       
       <input type="text" id="searchInput" placeholder="進階關鍵字 (例: 被撞, 跌倒)..." onkeypress="if(event.key === 'Enter') searchRisk();">
       
-      <!-- 按鈕群組化，確保手機版完美並排 -->
       <div class="btn-group">
         <button class="btn-search" onclick="searchRisk()"><i class="fas fa-search"></i> 查詢</button>
         <button class="btn-directory" onclick="showSummary()"><i class="fas fa-list-ul"></i> 目錄總覽</button>
@@ -212,33 +214,61 @@
     </div>
   </div>
 
-  <!-- 目錄彈出視窗 (Modal) -->
+  <!-- 目錄與更新紀錄彈出視窗 (Modal) -->
   <div id="summaryModal" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
-        <h3><i class="fas fa-list-ul"></i> 危害風險評估目錄</h3>
+        <h3><i class="fas fa-list-ul"></i> 危害風險評估目錄與更新紀錄</h3>
         <button class="modal-close" onclick="closeSummary()">&times;</button>
       </div>
+
+      <!-- 分頁切換列 -->
+      <div class="modal-tabs">
+        <button id="tabBtnDir" class="modal-tab active" onclick="switchModalTab('dir')">
+          <i class="fas fa-folder-open"></i> 作業目錄
+        </button>
+        <button id="tabBtnLog" class="modal-tab" onclick="switchModalTab('log')">
+          <i class="fas fa-history"></i> 更新紀錄
+        </button>
+      </div>
+
       <div class="modal-body">
-        <table class="summary-table">
-          <thead>
-            <tr>
-              <th>分類作業名稱</th>
-              <th class="text-center">評估數</th>
-              <th class="text-center">更新日期</th>
-            </tr>
-          </thead>
-          <tbody id="summaryTableBody">
-            <!-- 目錄資料會填入這裡 -->
-          </tbody>
-        </table>
+        <!-- 分頁 1：作業目錄 -->
+        <div id="tabDirContent">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>分類作業名稱</th>
+                <th class="text-center">評估數</th>
+                <th class="text-center">更新日期</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 分頁 2：更新紀錄 -->
+        <div id="tabLogContent" style="display: none;">
+          <table class="summary-table changelog-table">
+            <thead>
+              <tr>
+                <th width="16%">更新日期</th>
+                <th width="18%">作業類別</th>
+                <th width="12%" class="text-center">類型</th>
+                <th width="34%">異動內容摘要</th>
+                <th width="20%">異動原因 / 修訂人</th>
+              </tr>
+            </thead>
+            <tbody id="changelogTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // ⚠️ 務必將下方替換為您 Google Apps Script 的 Web App 網址！
     const gasApiUrl = "https://script.google.com/macros/s/AKfycbxJsHPw7K4vdC3mQ3VcciyIxP_YgYu4t3HnUcVEADZTbv9pWZ5wObsRjg3g3Z3nOVQ0Og/exec";
+    let changelogLoaded = false;
 
     window.onclick = function(event) {
       const modal = document.getElementById("summaryModal");
@@ -247,16 +277,27 @@
       }
     }
 
+    function switchModalTab(tab) {
+      const isDir = (tab === 'dir');
+      document.getElementById('tabDirContent').style.display = isDir ? 'block' : 'none';
+      document.getElementById('tabLogContent').style.display = isDir ? 'none' : 'block';
+      document.getElementById('tabBtnDir').classList.toggle('active', isDir);
+      document.getElementById('tabBtnLog').classList.toggle('active', !isDir);
+
+      if (!isDir && !changelogLoaded) {
+        loadChangelog();
+      }
+    }
+
     function showSummary() {
       const modal = document.getElementById("summaryModal");
       const tbody = document.getElementById("summaryTableBody");
       
+      switchModalTab('dir');
       modal.style.display = "flex";
       tbody.innerHTML = "<tr><td colspan='3' class='loading'>載入目錄資料中，請稍候...</td></tr>";
 
-      const url = gasApiUrl + "?action=summary";
-
-      fetch(url)
+      fetch(gasApiUrl + "?action=summary")
         .then(response => response.json())
         .then(data => {
           tbody.innerHTML = "";
@@ -290,6 +331,40 @@
         .catch(error => {
           console.error("Error:", error);
           tbody.innerHTML = "<tr><td colspan='3' class='loading' style='color:red;'>連線失敗，請檢查 API。</td></tr>";
+        });
+    }
+
+    function loadChangelog() {
+      const tbody = document.getElementById("changelogTableBody");
+      tbody.innerHTML = "<tr><td colspan='5' class='loading'>載入更新紀錄中...</td></tr>";
+
+      fetch(gasApiUrl + "?action=changelog")
+        .then(res => res.json())
+        .then(data => {
+          changelogLoaded = true;
+          tbody.innerHTML = "";
+          if (!data.length) {
+            tbody.innerHTML = "<tr><td colspan='5' class='loading'>尚無更新紀錄</td></tr>";
+            return;
+          }
+          data.forEach(item => {
+            let tagClass = "tag-edit";
+            if (item.type.includes("新增")) tagClass = "tag-add";
+            else if (item.type.includes("刪除") || item.type.includes("移除")) tagClass = "tag-del";
+
+            let tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td style="font-size:13px; color:#555; white-space:nowrap;">${item.date}</td>
+              <td style="font-weight:500; font-size:13.5px;">${item.category}</td>
+              <td class="text-center"><span class="${tagClass}">${item.type || "修訂"}</span></td>
+              <td style="font-size:13.5px;">${item.content}</td>
+              <td style="font-size:13px; color:#666;">${item.reason}${item.editor ? `<br><small>(${item.editor})</small>` : ""}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(() => {
+          tbody.innerHTML = "<tr><td colspan='5' class='loading' style='color:red;'>讀取失敗，請確認已建立「更新紀錄」工作表並重新部署 API。</td></tr>";
         });
     }
 
