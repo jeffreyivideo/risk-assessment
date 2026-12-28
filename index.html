@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>信實集團 - 危害風險評估查詢系統</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-  <style>
+    <style>
     :root {
       --primary-blue: #0056b3;
       --bg-color: #f4f7f6;
@@ -42,14 +42,15 @@
     th, td { border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); padding: 12px 10px; text-align: left; font-size: 14.5px; vertical-align: middle; line-height: 1.5; }
     
     thead th { position: sticky; top: 0; z-index: 5; box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: white; font-weight: 500; border-top: 1px solid var(--border-color); }
+    #resultTable thead tr:first-child th:not([rowspan]) { height: 44px; }
     
     .th-main { background-color: var(--primary-blue); text-align: center; }
     .th-group-exist { background-color: var(--th-bg-exist); text-align: center; }
-    .th-sub-exist { background-color: #e67e22; text-align: center; font-size: 13.5px; top: 43px !important; }
+    .th-sub-exist { background-color: #e67e22; text-align: center; font-size: 13.5px; top: 44px !important; }
     .th-group-pre { background-color: var(--th-bg-pre); text-align: center; }
-    .th-sub-pre { background-color: #0056b3; text-align: center; font-size: 13.5px; top: 43px !important; }
+    .th-sub-pre { background-color: #0056b3; text-align: center; font-size: 13.5px; top: 44px !important; }
     .th-group-post { background-color: var(--th-bg-post); text-align: center; }
-    .th-sub-post { background-color: #00796b; text-align: center; font-size: 13.5px; top: 43px !important; }
+    .th-sub-post { background-color: #00796b; text-align: center; font-size: 13.5px; top: 44px !important; }
     
     tr:nth-child(even) td { background-color: #fafbfc; }
     tr:hover td { background-color: #f1f5f9; }
@@ -98,11 +99,17 @@
       
       th, td { padding: 8px 6px; font-size: 13.5px; }
       
-      #resultTable thead th:first-child { 
+      /* 修正表頭高度與第二列黏貼位置 */
+      #resultTable thead tr:first-child th:not([rowspan]) { height: 36px; }
+      .th-sub-exist, .th-sub-pre, .th-sub-post { top: 36px !important; }
+
+      /* 僅凍結第一列第一欄（作業項目），避免工程控制重疊 */
+      #resultTable thead tr:first-child th:first-child { 
         position: sticky; 
         left: 0; 
-        z-index: 10; 
-        box-shadow: 2px 0 5px rgba(0,0,0,0.1); 
+        top: 0;
+        z-index: 15; 
+        box-shadow: 2px 0 5px rgba(0,0,0,0.15); 
       }
       #resultTable tbody td:first-child { 
         position: sticky; 
@@ -111,14 +118,45 @@
         z-index: 4; 
         box-shadow: 2px 0 5px rgba(0,0,0,0.1); 
         font-weight: 500;
-        max-width: 160px;
+        max-width: 145px;
         white-space: normal;
         word-break: break-all;
       }
       #resultTable tr:nth-child(even) td:first-child { background-color: #fafbfc; }
       #resultTable tr:hover td:first-child { background-color: #f1f5f9; }
 
-      .changelog-table { min-width: 600px; }
+      /* 彈窗優化 */
+      .modal-content { width: 95%; max-height: 88vh; }
+      .modal-header { padding: 12px 15px; }
+      .modal-header h3 { font-size: 16px; }
+
+      /* 作業目錄：數字與日期不換行 */
+      #tabDirContent .summary-table th,
+      #tabDirContent .summary-table td { padding: 10px 8px; font-size: 13px; }
+      #tabDirContent .summary-table td:nth-child(2),
+      #tabDirContent .summary-table td:nth-child(3) { white-space: nowrap; }
+      #tabDirContent .badge-count { padding: 2px 7px; font-size: 12.5px; }
+
+      /* 更新紀錄：手機版自動轉為卡片式排版，免左右滑動 */
+      .changelog-table { min-width: 100% !important; display: block; }
+      .changelog-table thead { display: none; }
+      .changelog-table tbody { display: block; padding: 10px; background: #f8fafc; }
+      .changelog-table tr {
+        display: flex;
+        flex-wrap: wrap;
+        background: white !important;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        padding: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      }
+      .changelog-table td { border: none !important; padding: 0 !important; background: transparent !important; }
+      .changelog-table td:nth-child(1) { order: 1; width: 65%; font-size: 12.5px !important; color: #64748b !important; margin-bottom: 6px; }
+      .changelog-table td:nth-child(3) { order: 2; width: 35%; text-align: right !important; margin-bottom: 6px; }
+      .changelog-table td:nth-child(2) { order: 3; width: 100%; font-size: 15px !important; font-weight: 700 !important; color: var(--primary-blue); margin-bottom: 6px; }
+      .changelog-table td:nth-child(4) { order: 4; width: 100%; font-size: 13.5px !important; color: #333; line-height: 1.5; margin-bottom: 8px; }
+      .changelog-table td:nth-child(5) { order: 5; width: 100%; font-size: 12.5px !important; color: #64748b; padding-top: 8px !important; border-top: 1px dashed #e2e8f0 !important; }
     }
   </style>
 </head>
